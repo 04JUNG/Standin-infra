@@ -1,4 +1,4 @@
-"""Explicit one-off publication of an approved, hash-pinned release to EFS.
+"""Explicit one-off publication of an approved, hash-pinned release to a private volume.
 
 Runs in the same image as the worker. No download or publication is performed by
 the worker itself. Existing release directories are never replaced.
@@ -104,7 +104,7 @@ def main():
         raise ValueError("release hashes are required")
     with tempfile.TemporaryDirectory() as scratch:
         archive = Path(scratch) / "release.tar.gz"
-        client = boto3.client("s3")
+        client = boto3.client("s3", endpoint_url=os.environ["AWS_ENDPOINT_URL_S3"])
         bucket, key = os.environ["SCENE_RELEASE_BUCKET"], os.environ["SCENE_RELEASE_KEY"]
         metadata = client.head_object(Bucket=bucket, Key=key)
         if metadata["ContentLength"] > MAX_BYTES:

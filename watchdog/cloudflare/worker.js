@@ -1,6 +1,6 @@
 // 외부 헬스 감시자(계획 4단계).
 //
-// **이 코드가 AWS 밖에서 도는 것이 요점이다.** 계정 안의 감시자는 계정이 무너질 때
+// **이 코드가 Contabo 외부에서 도는 것이 요점이다.** 계정 안의 감시자는 계정이 무너질 때
 // 같이 무너진다. BFF 안의 알림기는 자기 죽음을 보고하지 못하고, 3단계 대시보드도
 // BFF가 죽으면 함께 죽는다. 그 구멍을 메우는 것이 이 워커다.
 //
@@ -49,7 +49,7 @@ async function sendDiscord(env, severity, code, message, fields) {
             inline: true,
           })),
           timestamp: new Date().toISOString(),
-          // 이 알림이 AWS 밖에서 왔다는 사실 자체가 정보다. AWS가 통째로 조용할 때
+          // 이 알림이 Contabo 외부에서 왔다는 사실 자체가 정보다. 서버가 통째로 조용할 때
           // 유일하게 도착하는 알림이므로 출처를 분명히 남긴다.
           footer: { text: "외부 감시자 · Cloudflare Workers" },
         },
@@ -112,7 +112,7 @@ async function check(env) {
       env,
       "P1",
       "SERVICE_UNREACHABLE",
-      `공개 엔드포인트가 ${fails}회 연속 응답하지 않습니다. AWS 밖에서 확인한 결과입니다.`,
+      `공개 엔드포인트가 ${fails}회 연속 응답하지 않습니다. Contabo 외부에서 확인한 결과입니다.`,
       { 주소: url, 사유: result.reason },
     );
   }
