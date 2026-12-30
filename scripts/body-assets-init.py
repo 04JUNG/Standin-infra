@@ -1,4 +1,4 @@
-"""Install a pinned S3 body release into an ECS shared volume before app startup."""
+"""Install a pinned S3 body release into a shared volume before app startup."""
 import hashlib
 import json
 import os
@@ -107,7 +107,7 @@ def install(fetch, env=os.environ):
 if __name__ == '__main__':
     import boto3
     from botocore.config import Config
-    client = boto3.client('s3', config=Config(connect_timeout=5, read_timeout=30, retries={'max_attempts': 2}))
+    client = boto3.client('s3', endpoint_url=os.environ['AWS_ENDPOINT_URL_S3'], config=Config(connect_timeout=5, read_timeout=30, retries={'max_attempts': 2}))
     def fetch(key, limit):
         response = client.get_object(Bucket=os.environ['BODY_ASSETS_BUCKET'], Key=key)
         with response['Body'] as body:

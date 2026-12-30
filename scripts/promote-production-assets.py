@@ -1,9 +1,11 @@
 """Copy a frozen approved release to an isolated production bucket; never replace objects.
 
 Default is a read-only plan. --apply creates only missing keys. Every existing
-object must have the same source identity. No ECS, database or secret is changed.
+object must have the same source identity. No service, database or secret is changed.
 """
 import argparse
+import os
+from urllib.parse import urlsplit
 import base64
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
@@ -85,9 +87,12 @@ def main():
     parser.add_argument('--apply',action='store_true')
     parser.add_argument('--report',type=Path,required=True)
     args=parser.parse_args()
-    if args.source_bucket==args.target_bucket or args.target_bucket.startswith('standinstagingapp-'):
+    endpoint = urlsplit(os.environ["AWS_ENDPOINT_URL_S3"])
+    if endpoint.scheme != "https" or not (endpoint.hostname or "").endswith(".r2.cloudflarestorage.com"):
+        raise ValueError("R2 endpoint required")
+    if args.source_bucket == args.target_bucket or args.target_bucket != os.environ["R2_PRODUCTION_BUCKET"]:
         raise ValueError('distinct production bucket required')
-    client=boto3.client('s3',region_name='ap-northeast-2',config=Config(max_pool_connections=24,retries={'max_attempts':4}))
+    client=boto3.client('s3',region_name='auto',endpoint_url=endpoint.geturl(),config=Config(max_pool_connections=24,retries={'max_attempts':4}))
     profile=json.loads((ROOT/'config/production-runtime-parity.json').read_text())
     body=json.loads((ROOT/'config/production-body-assets.json').read_text())
     rows=inventory(client,args.source_bucket,profile,body)

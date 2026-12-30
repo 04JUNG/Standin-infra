@@ -1,0 +1,23 @@
+[Unit]
+Description=Standin API, inference, database and conversion health alerts
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -B /opt/standin/deploy/vps/discord_health.py
+StateDirectory=standin-health
+StateDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=27s
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=128M
+CPUQuota=50%

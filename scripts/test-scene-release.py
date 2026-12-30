@@ -17,7 +17,7 @@ class PublicationTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        self.target = self.root / "efs"
+        self.target = self.root / "volume"
         self.target.mkdir()
         self.archive = self.root / "bundle.tar.gz"
         self.manifest = json.dumps({"release_id": "release-1", "approved": True}).encode()

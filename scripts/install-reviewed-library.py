@@ -10,7 +10,7 @@ def install():
     if not uri.startswith('s3://') or not re.fullmatch('[a-f0-9]{64}',expected) or not re.fullmatch('[a-f0-9]{64}',manifest_sha):raise ValueError('invalid reviewed release pin')
     bucket,key=uri[5:].split('/',1)
     with tempfile.TemporaryDirectory(prefix='reviewed-library-') as temp:
-        archive=Path(temp)/'release.tar.gz';boto3.client('s3').download_file(bucket,key,str(archive))
+        archive=Path(temp)/'release.tar.gz';boto3.client('s3',endpoint_url=os.environ['AWS_ENDPOINT_URL_S3']).download_file(bucket,key,str(archive))
         sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
         if sha(archive)!=expected:raise ValueError('reviewed archive hash mismatch')
         seen=set();total=0

@@ -1,10 +1,9 @@
-# 외부 헬스 감시자(계획 4단계). AWS 계정 **밖에서** 돌아야 의미가 있다.
+# Contabo 외부에서 공개 API를 감시한다.
 name = "standin-watchdog"
 main = "worker.js"
 compatibility_date = "2026-08-18"
 
-# 1분 주기. Cloudflare 무료 등급에서 가장 짧은 주기이며, ECS 태스크 교체(수십 초)보다
-# 촘촘해 배포 중 순간 끊김과 진짜 장애를 연속 실패 횟수로 구분할 수 있다.
+# 1분마다 확인한다.
 [triggers]
 crons = ["* * * * *"]
 

@@ -1,0 +1,20 @@
+[Unit]
+Description=Standin encrypted database backup and isolated restore verification
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+Environment=GOMEMLIMIT=256MiB
+# The measured R2 IPv6 path stalls large uploads; retain local Docker sockets.
+RestrictAddressFamilies=AF_UNIX AF_INET
+WorkingDirectory=/opt/standin/runtime
+ExecStart=/usr/bin/python3 /opt/standin/deploy/vps/backup.py backup --bundle /opt/standin/runtime
+ExecStartPost=/usr/bin/python3 /opt/standin/deploy/vps/backup.py verify --bundle /opt/standin/runtime
+ExecStartPost=/usr/bin/python3 /opt/standin/deploy/vps/backup.py retention --bundle /opt/standin/runtime
+TimeoutStartSec=30min
+MemoryMax=384M
+CPUQuota=100%

@@ -1,0 +1,11 @@
+[Unit]
+Description=Standin daily backup at 03:00 Asia/Seoul
+
+[Timer]
+OnCalendar=*-*-* 18:00:00 UTC
+RandomizedDelaySec=5min
+Persistent=true
+Unit=standin-backup.service
+
+[Install]
+WantedBy=timers.target

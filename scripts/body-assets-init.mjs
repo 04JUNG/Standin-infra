@@ -53,7 +53,9 @@ export async function install(fetch, env = process.env) {
 
 if (process.env.BODY_ASSETS_INIT_TEST !== '1') {
   const { S3Client, GetObjectCommand } = await import('@aws-sdk/client-s3');
-  const s3 = new S3Client({ maxAttempts: 3 });
+  const endpoint = new URL(process.env.AWS_ENDPOINT_URL_S3);
+  if (endpoint.protocol !== 'https:' || !endpoint.hostname.endsWith('.r2.cloudflarestorage.com')) throw new Error('R2 endpoint required');
+  const s3 = new S3Client({ endpoint: endpoint.href, region: 'auto', maxAttempts: 3 });
   await install(async (key, limit) => {
     const response = await s3.send(new GetObjectCommand({ Bucket: process.env.BODY_ASSETS_BUCKET, Key: key }));
     const chunks = [];
